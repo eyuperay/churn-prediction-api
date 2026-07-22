@@ -1,5 +1,13 @@
+# Python source files
+*.py linguist-language=Python
+
+# Exclude frontend files from language statistics
 *.html linguist-vendored
 *.css linguist-vendored
 *.js linguist-vendored
+
+# Exclude configuration and data files
 *.yml linguist-vendored
+*.yaml linguist-vendored
 *.sql linguist-vendored
+*.json linguist-vendored
