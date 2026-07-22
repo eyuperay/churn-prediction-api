@@ -1,0 +1,450 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Churn Prediction Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ================================
+     Page Header
+================================ -->
+<div class="page-header">
+    <div>
+        <h2>Customer Churn Analytics</h2>
+        <p>Monitor customer churn risk and manage predictions.</p>
+    </div>
+
+    <div class="header-actions">
+        <button
+            onclick="dashboard.predictAll()"
+            class="btn-primary">
+            🔮 Predict All Customers
+        </button>
+
+        <button
+            onclick="dashboard.loadModelInfo()"
+            class="btn-secondary">
+            🤖 Model Info
+        </button>
+
+        <a
+            href="http://localhost:8000/docs"
+            target="_blank"
+            class="btn-secondary">
+            📖 API Docs
+        </a>
+    </div>
+</div>
+
+
+<!-- ================================
+     KPI Stats
+================================ -->
+<div class="stats-grid">
+
+    <!-- Total Customers -->
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+
+        <div class="label">
+            Total Customers
+        </div>
+
+        <div
+            class="value"
+            id="totalCustomers">
+            0
+        </div>
+
+        <div class="sub">
+            Active customers
+        </div>
+    </div>
+
+
+    <!-- High Risk -->
+    <div class="stat-card risk-high-card">
+        <div class="stat-icon">🔴</div>
+
+        <div class="label">
+            High Risk
+        </div>
+
+        <div
+            class="value high-risk"
+            id="highRiskCount">
+            0
+        </div>
+
+        <div class="sub">
+            Immediate attention required
+        </div>
+    </div>
+
+
+    <!-- Medium Risk -->
+    <div class="stat-card risk-medium-card">
+        <div class="stat-icon">🟡</div>
+
+        <div class="label">
+            Medium Risk
+        </div>
+
+        <div
+            class="value medium-risk"
+            id="mediumRiskCount">
+            0
+        </div>
+
+        <div class="sub">
+            Customers to monitor
+        </div>
+    </div>
+
+
+    <!-- Low Risk -->
+    <div class="stat-card risk-low-card">
+        <div class="stat-icon">🟢</div>
+
+        <div class="label">
+            Low Risk
+        </div>
+
+        <div
+            class="value low-risk"
+            id="lowRiskCount">
+            0
+        </div>
+
+        <div class="sub">
+            Healthy customers
+        </div>
+    </div>
+
+
+    <!-- Churn Rate -->
+    <div class="stat-card">
+        <div class="stat-icon">📉</div>
+
+        <div class="label">
+            Churn Rate
+        </div>
+
+        <div
+            class="value"
+            id="churnRate">
+            0%
+        </div>
+
+        <div class="sub">
+            Last 30 days
+        </div>
+    </div>
+
+
+    <!-- Average Risk -->
+    <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+
+        <div class="label">
+            Average Risk Score
+        </div>
+
+        <div
+            class="value"
+            id="avgRiskScore">
+            0%
+        </div>
+
+        <div class="sub">
+            Average customer risk
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================================
+     Charts
+================================ -->
+<div class="charts-row">
+
+    <!-- Risk Distribution -->
+    <div class="chart-card">
+
+        <div class="chart-header">
+            <div>
+                <h3>Risk Distribution</h3>
+                <p>Customer risk classification</p>
+            </div>
+        </div>
+
+        <div class="chart-wrapper">
+            <canvas id="riskChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- Prediction Overview -->
+    <div class="chart-card">
+
+        <div class="chart-header">
+            <div>
+                <h3>Prediction Overview</h3>
+                <p>Current churn prediction status</p>
+            </div>
+        </div>
+
+        <div class="prediction-summary">
+
+            <div class="prediction-item">
+                <span class="prediction-label">
+                    Predictions Today
+                </span>
+
+                <span
+                    class="prediction-value"
+                    id="predictionsToday">
+                    0
+                </span>
+            </div>
+
+            <div class="prediction-item">
+                <span class="prediction-label">
+                    Average Risk
+                </span>
+
+                <span
+                    class="prediction-value"
+                    id="predictionAverageRisk">
+                    0%
+                </span>
+            </div>
+
+            <div class="prediction-item">
+                <span class="prediction-label">
+                    Churn Rate
+                </span>
+
+                <span
+                    class="prediction-value"
+                    id="predictionChurnRate">
+                    0%
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================================
+     Quick Actions
+================================ -->
+<div class="section-header">
+
+    <div>
+        <h3>Quick Actions</h3>
+        <p>Run common churn prediction operations.</p>
+    </div>
+
+</div>
+
+<div class="quick-actions">
+
+    <button
+        onclick="dashboard.predictAll()"
+        class="action-card">
+
+        <div class="action-icon">
+            🔮
+        </div>
+
+        <div class="action-content">
+            <strong>
+                Predict All Customers
+            </strong>
+
+            <span>
+                Run churn prediction for all customers
+            </span>
+        </div>
+
+    </button>
+
+
+    <button
+        onclick="dashboard.loadHighRiskCustomers()"
+        class="action-card">
+
+        <div class="action-icon">
+            🔴
+        </div>
+
+        <div class="action-content">
+            <strong>
+                Refresh High Risk
+            </strong>
+
+            <span>
+                Find customers requiring attention
+            </span>
+        </div>
+
+    </button>
+
+
+    <button
+        onclick="dashboard.loadModelInfo()"
+        class="action-card">
+
+        <div class="action-icon">
+            🤖
+        </div>
+
+        <div class="action-content">
+            <strong>
+                Model Information
+            </strong>
+
+            <span>
+                View active model and feature information
+            </span>
+        </div>
+
+    </button>
+
+</div>
+
+
+<!-- ================================
+     High Risk Customers
+================================ -->
+<div class="table-container">
+
+    <div class="table-header">
+
+        <div>
+            <h3>
+                🔴 High Risk Customers
+            </h3>
+
+            <p>
+                Customers with elevated churn probability
+            </p>
+        </div>
+
+        <button
+            onclick="dashboard.loadHighRiskCustomers()"
+            class="btn-secondary">
+            🔄 Refresh
+        </button>
+
+    </div>
+
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Tenure</th>
+                    <th>Total Spent</th>
+                    <th>Last Purchase</th>
+                    <th>Risk Score</th>
+                    <th>Prediction</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody id="highRiskTableBody">
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        style="
+                            text-align:center;
+                            padding:30px;
+                        ">
+
+                        Loading customers...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ================================
+     System Status
+================================ -->
+<div class="system-status">
+
+    <div class="status-card">
+
+        <div class="status-indicator online"></div>
+
+        <div>
+            <strong>
+                API Status
+            </strong>
+
+            <span>
+                Connected to Churn Prediction API
+            </span>
+        </div>
+
+    </div>
+
+
+    <div class="status-card">
+
+        <div class="status-indicator online"></div>
+
+        <div>
+            <strong>
+                Prediction Engine
+            </strong>
+
+            <span>
+                Model available
+            </span>
+        </div>
+
+    </div>
+
+
+    <div class="status-card">
+
+        <div class="status-indicator online"></div>
+
+        <div>
+            <strong>
+                Database
+            </strong>
+
+            <span>
+                Customer data available
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

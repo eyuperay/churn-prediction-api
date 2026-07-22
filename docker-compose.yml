@@ -1,0 +1,121 @@
+﻿services:
+
+  # ============================================================
+  # PostgreSQL Database
+  # ============================================================
+  db:
+    image: postgres:15-alpine
+    container_name: churn_db
+
+    environment:
+      POSTGRES_USER: churn_user
+      POSTGRES_PASSWORD: churn_secure_pass
+      POSTGRES_DB: churn_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+      - ./scripts/sample_data.sql:/docker-entrypoint-initdb.d/sample_data.sql
+
+    networks:
+      - churn_network
+
+
+  # ============================================================
+  # FastAPI Backend
+  # ============================================================
+  backend:
+    build: ./backend
+    container_name: churn_backend
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      DATABASE_URL: postgresql://churn_user:churn_secure_pass@db:5432/churn_db
+      SECRET_KEY: your-secret-key-here
+
+      # ML Model Files
+      MODEL_PATH: /app/models/churn_model.pkl
+      SCALER_PATH: /app/models/scaler.pkl
+      FEATURES_PATH: /app/models/feature_columns.pkl
+      ENCODING_MAPPINGS_PATH: /app/models/encoding_mappings.pkl
+
+    depends_on:
+      - db
+
+    volumes:
+      - ./backend:/app
+
+    networks:
+      - churn_network
+
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+
+  # ============================================================
+  # ML Model Trainer
+  # ============================================================
+  ml_trainer:
+    build: ./ml
+    container_name: churn_ml_trainer
+
+    environment:
+      DATABASE_URL: postgresql://churn_user:churn_secure_pass@db:5432/churn_db
+
+      # ML Model Files
+      MODEL_PATH: /app/models/churn_model.pkl
+      SCALER_PATH: /app/models/scaler.pkl
+      FEATURES_PATH: /app/models/feature_columns.pkl
+      ENCODING_MAPPINGS_PATH: /app/models/encoding_mappings.pkl
+
+    depends_on:
+      - db
+
+    volumes:
+      # Model artifacts
+      - ./backend/models:/app/models
+
+      # ML source code
+      - ./ml:/app
+
+    networks:
+      - churn_network
+
+    command: python train_model.py
+
+
+  # ============================================================
+  # Frontend Dashboard
+  # ============================================================
+  frontend:
+    build: ./frontend
+    container_name: churn_frontend
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - ./frontend:/app
+
+    networks:
+      - churn_network
+
+    command: uvicorn app:app --host 0.0.0.0 --port 8080 --reload
+
+
+# ==============================================================
+# Networks
+# ==============================================================
+networks:
+  churn_network:
+
+
+# ==============================================================
+# Volumes
+# ==============================================================
+volumes:
+  postgres_data:

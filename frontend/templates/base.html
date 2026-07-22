@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="AI-powered Customer Churn Prediction Dashboard"
+    >
+
+    <title>
+        {% block title %}
+        Churn Prediction Dashboard
+        {% endblock %}
+    </title>
+
+    <!-- Main CSS -->
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
+
+    <!-- Chart.js -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js"
+        defer>
+    </script>
+
+</head>
+
+
+<body>
+
+    <!-- ================================
+         Navigation Bar
+    ================================= -->
+
+    <nav class="navbar">
+
+        <div class="container navbar-container">
+
+            <!-- Brand -->
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    📊
+                </div>
+
+                <div class="brand-text">
+
+                    <h1>
+                        Churn Prediction
+                    </h1>
+
+                    <span>
+                        AI Customer Analytics
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- API Status -->
+
+            <div class="status">
+
+                <span class="status-dot"></span>
+
+                <span>
+                    API Online
+                </span>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================================
+         Main Content
+    ================================= -->
+
+    <main class="container main-content">
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- ================================
+         Footer
+    ================================= -->
+
+    <footer class="footer">
+
+        <div class="container footer-container">
+
+            <div>
+                Churn Prediction API
+            </div>
+
+            <div>
+                AI-Powered Customer Analytics
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================================
+         Application JavaScript
+    ================================= -->
+
+    <script
+        src="/static/js/app.js">
+    </script>
+
+</body>
+
+</html>
